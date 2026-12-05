@@ -1,0 +1,28 @@
+{
+  "name": "Netherworld",
+  "manufacturer": "GreasyCratez",
+  "version": "0.1.1",
+  "format": "vst2",
+  "kind": "effect",
+  "uid": "NthW",
+  "numInputs": 2,
+  "numOutputs": 2,
+  "category": "Reverb",
+  "shortName": "Netherworld",
+  "knobs": [
+    { "parameter": 2, "label": "Mix" },
+    { "parameter": 3, "label": "Dwell" },
+    { "parameter": 1, "label": "Decay" }
+  ],
+  "shiftKnobs": [
+    { "parameter": 10, "label": "Dark" },
+    { "parameter": 4, "label": "Modify" },
+    { "parameter": 5, "label": "Tone" }
+  ],
+  "file32": "VST/netherworld-arm32.so",
+  "file64": "VST/netherworld-arm64.so",
+  "description": "Dual channel reverb in the style of the Dark World pedal: a Dark channel (worn-tape MOD, looping SHIM, dynamics-frozen BLACK) and a World channel (HALL, PLATE, SPRING), routed in parallel or in series either way, with the pedal's dip switches, ramping, expression and two preset slots.",
+  "author": "GreasyCratez",
+  "url": "https://github.com/GreasyCratez/Netherworld",
+  "license": "MIT"
+}

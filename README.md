@@ -110,6 +110,13 @@ Clone [Akai's MPC Plugin SDK](https://github.com/inmusic-software/mpc-plugin-bui
 
 The release steps are in [docs/RELEASING.md](docs/RELEASING.md).
 
+## Contact
+
+Found a bug? Open an issue here with the plugin version, your MPC model and MPC OS version.
+Anything else: [support@greasy.wtf](mailto:support@greasy.wtf). Announcements:
+[X @GreasyCratez](https://x.com/GreasyCratez) and [Instagram @greasy.wtf](https://instagram.com/greasy.wtf).
+All GreasyCratez plugins: [greasy.wtf/?Cratez](https://greasy.wtf/?Cratez).
+
 ## Licence
 
 MIT, Copyright (c) 2026 GreasyCratez ([LICENSE](LICENSE)).

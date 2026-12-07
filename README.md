@@ -130,7 +130,7 @@ MIT, Copyright (c) 2026 GreasyCratez ([LICENSE](LICENSE)).
 
 ## Changes
 
-* **0.1.3 (2026-12-06)** Level-matched against bypass (trims only: Frozen Nave Level -6 dB, Spring Into Black -3 dB); not installed. Bent: Howler is exempt (built to howl).
+* **0.1.3 (2026-12-06)** Level-matched: switching it on no longer jumps in volume against the dry signal (Frozen Nave Level -6 dB, Spring Into Black -3 dB). Bent: Howler is exempt (built to howl).
 * **0.1.2** Fix: in SHIM, a sound left running (most clearly at -1 oct with ~500 ms slices) could slowly build into
   loud feedback on the left channel. DC was piling up in the loop's regeneration; it is now blocked, and a safety
   governor backs the regeneration off if the loop ever runs near full scale. SHIM otherwise sounds as before.

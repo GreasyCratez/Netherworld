@@ -101,6 +101,7 @@ From [tested.json](tested.json):
 |---|---|---|---|
 | 0.1.1 | MPC Key 61 | 3.10.1.12 | 2026-12-05 |
 | 0.1.2 | MPC Key 61 | 3.10.1.12 | 2026-12-06 |
+| 0.1.3 | MPC Key 61 | 3.10.1.12 | 2026-12-06 |
 
 The release files contain the same plugin files as the tested 0.1.2 build.
 

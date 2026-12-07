@@ -433,12 +433,12 @@ private:
         prog("Glitch Halo", { { kDarkOn, 1 }, { kDarkProg, 1 }, { kDecay, 20 }, { kModify, 112 }, { kRouting, 1 }, { kDwell, 70 }, { kMix, 62 } });
         prog("Undertow", { { kDarkOn, 1 }, { kDarkProg, 1 }, { kDecay, 100 }, { kModify, 14 }, { kWorldProg, 1 }, { kDwell, 60 }, { kMix, 72 }, { kTone, 66 } });
         prog("Black Ice", { { kDarkOn, 1 }, { kWorldOn, 0 }, { kDarkProg, 2 }, { kDecay, 64 }, { kModify, 84 }, { kMix, 70 }, { kTone, 88 } });
-        prog("Frozen Nave", { { kDarkOn, 1 }, { kDarkProg, 2 }, { kDecay, 58 }, { kModify, 80 }, { kRouting, 1 }, { kDwell, 108 }, { kMix, 76 } });
+        prog("Frozen Nave", { { kDarkOn, 1 }, { kDarkProg, 2 }, { kDecay, 58 }, { kModify, 80 }, { kRouting, 1 }, { kDwell, 108 }, { kMix, 76 }, { kLevel, -6 } });
         prog("Tape Into Hall", { { kDarkOn, 1 }, { kDecay, 48 }, { kModify, 64 }, { kRouting, 1 }, { kDwell, 86 }, { kMix, 66 } });
         prog("Hall Into Tape", { { kDarkOn, 1 }, { kDecay, 40 }, { kModify, 100 }, { kRouting, 2 }, { kDwell, 74 }, { kMix, 64 }, { kTone, 70 } });
         prog("Breathing Room", { { kDwell, 96 }, { kMix, 70 }, { kDipDwell, 1 }, { kDipMix, 1 }, { kDipBounce, 1 }, { kRampTime, 84 } });
         prog("Slow Bloom", { { kDwell, 100 }, { kMix, 92 }, { kDipMix, 1 }, { kRiseMix, 1 }, { kRampTime, 100 }, { kPreDelay, 40 } });
-        prog("Spring Into Black", { { kDarkOn, 1 }, { kDarkProg, 2 }, { kWorldProg, 2 }, { kRouting, 2 }, { kDecay, 70 }, { kModify, 76 }, { kDwell, 76 }, { kMix, 70 } });
+        prog("Spring Into Black", { { kDarkOn, 1 }, { kDarkProg, 2 }, { kWorldProg, 2 }, { kRouting, 2 }, { kDecay, 70 }, { kModify, 76 }, { kDwell, 76 }, { kMix, 70 }, { kLevel, -3 } });
         prog("Bent: Dying Battery", { { kDarkOn, 1 }, { kDecay, 70 }, { kModify, 70 }, { kMix, 66 }, { kBend, 1 }, { kBStarve, 92 }, { kBBits, 40 } });
         prog("Bent: Chip Glitch", { { kDarkOn, 1 }, { kDarkProg, 1 }, { kDecay, 40 }, { kModify, 100 }, { kMix, 64 }, { kBend, 1 }, { kBGlitch, 84 }, { kBAlias, 50 } });
         prog("Bent: Howler", { { kWorldProg, 1 }, { kDwell, 90 }, { kMix, 66 }, { kBend, 1 }, { kBHowl, 70 }, { kBCross, 40 }, { kDarkOn, 1 } });

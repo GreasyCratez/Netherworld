@@ -100,8 +100,9 @@ From [tested.json](tested.json):
 | Version | Device | MPC OS | Date |
 |---|---|---|---|
 | 0.1.1 | MPC Key 61 | 3.10.1.12 | 2026-12-05 |
+| 0.1.2 | MPC Key 61 | 3.10.1.12 | 2026-12-06 |
 
-The release files contain the same plugin files as the tested 0.1.1 build.
+The release files contain the same plugin files as the tested 0.1.2 build.
 
 ## Build from source
 
@@ -129,5 +130,9 @@ MIT, Copyright (c) 2026 GreasyCratez ([LICENSE](LICENSE)).
 
 ## Changes
 
+* **0.1.3 (2026-12-06)** Level-matched against bypass (trims only: Frozen Nave Level -6 dB, Spring Into Black -3 dB); not installed. Bent: Howler is exempt (built to howl).
+* **0.1.2** Fix: in SHIM, a sound left running (most clearly at -1 oct with ~500 ms slices) could slowly build into
+  loud feedback on the left channel. DC was piling up in the loop's regeneration; it is now blocked, and a safety
+  governor backs the regeneration off if the loop ever runs near full scale. SHIM otherwise sounds as before.
 * **0.1.1** The PEDAL page Q-Links are now four columns, one for each strip of the pedal.
 * **0.1.0** First version.

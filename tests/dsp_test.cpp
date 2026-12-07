@@ -291,6 +291,35 @@ int main()
         CHECK(finite(r), "bent render finite");
     }
 
+    // 14. SHIM regeneration never runs away (0.1.1 bug: -1 oct, ~500 ms slices, a sustained sound grew louder and
+    //     louder on the left, from DC piling up in the feedback). Steady input: level flat and centred for 90 s;
+    //     a burst then silence: the tail dies.
+    {
+        const float mods[3] = { 0.0f, 64.0f, 127.0f }, decs[3] = { 50.0f, 68.0f, 95.0f };
+        bool flat = true, dies = true;
+        float worstGrow = -99.0f, worstLR = 0.0f, worstTail = -200.0f;
+        for (float m : mods)
+            for (float d : decs)
+            {
+                Settings s; s.darkOn = true; s.worldOn = false; s.darkProg = nw::kShim; s.decay = d; s.modify = m; s.mix = 100;
+                auto e = fresh();
+                Render r = render(*e, s, (int)(90.0f * kFs), noiseAt, noop);
+                const int a = (int)(10.0f * kFs), b = (int)(20.0f * kFs), c = (int)(80.0f * kFs), z = (int)(90.0f * kFs);
+                auto db = [](float v) { return 20.0f * std::log10(v + 1e-9f); };
+                const float grow = std::max(db(rms(r.l, c, z)) - db(rms(r.l, a, b)), db(rms(r.r, c, z)) - db(rms(r.r, a, b)));
+                const float lr = std::fabs(db(rms(r.l, c, z)) - db(rms(r.r, c, z)));
+                worstGrow = std::max(worstGrow, grow); worstLR = std::max(worstLR, lr);
+                if (grow > 1.5f || lr > 3.0f) { flat = false; std::printf("  steady d %.0f m %.0f: +%.1f dB, L-R %.1f dB\n", (double)d, (double)m, (double)grow, (double)lr); }
+                auto f = fresh();
+                Render t = render(*f, s, (int)(40.0f * kFs), burst, noop);
+                const float tail = db(std::max(rms(t.l, (int)(30.0f * kFs), (int)(40.0f * kFs)), rms(t.r, (int)(30.0f * kFs), (int)(40.0f * kFs))));
+                worstTail = std::max(worstTail, tail);
+                if (tail > -80.0f) { dies = false; std::printf("  burst d %.0f m %.0f: tail %.1f dB at 30-40 s\n", (double)d, (double)m, (double)tail); }
+            }
+        CHECK(flat, "SHIM steady input 90 s: level flat and centred (worst growth %+.1f dB, worst L-R %.1f dB)", (double)worstGrow, (double)worstLR);
+        CHECK(dies, "SHIM burst then silence: the tail dies (worst %.0f dB at 30-40 s)", (double)worstTail);
+    }
+
     std::printf(fails ? "\n%d FAILED\n" : "\nall DSP tests passed\n", fails);
     return fails ? 1 : 0;
 }

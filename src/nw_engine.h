@@ -510,6 +510,12 @@ struct Shim
     int cap = 0, len[2] = { 0, 0 }, rec = 0, wpos = 0, rpos = 0, cycle = 0, period = 4800;
     bool frozen = false;
     float up = 0.0f, dn = 0.0f, fade = 64.0f, fs = 48000.0f, fbIn = 0.0f;
+    // 0.1.2 fix (0.1.1 bug: SHIM, -1 oct, ~500 ms slices, a sound left on for a while grew louder and louder on
+    // the left): softClip of the regenerated slice leaves a DC offset, the FDN rings DC ~11x (and its taps send that
+    // to the left output only), and the feedback wrote it back into every slice. hpFb/hpIn are DC blockers (~25 Hz)
+    // on the feedback and on the wash input. gov is a safety net that only acts when the loop runs near full scale.
+    float loopPow = 0.0f, powA = 0.001f, gov = 1.0f, hpA = 0.003f, hpFb = 0.0f, hpIn = 0.0f;
+    static constexpr float kFb = 0.3f, kGovRms = 0.5f;
     Fdn8 fdn;
 
     void alloc()
@@ -525,10 +531,12 @@ struct Shim
         static const bool mod[8] = { true, false, true, false, true, false, true, false };
         static const float rates[8] = { 0.21f, 0.33f, 0.47f, 0.27f, 0.39f, 0.51f, 0.23f, 0.43f };
         fdn.setup(ms, mod, rates, fs);
+        powA = lpCoef(2.0f, fs);
+        hpA = lpCoef(25.0f, fs);
     }
     void clear()     // the slice buffers are not cleared (too big for one block): nothing plays until re-recorded
     {
-        len[0] = len[1] = 0; rec = 0; wpos = rpos = cycle = 0; fbIn = 0.0f;
+        len[0] = len[1] = 0; rec = 0; wpos = rpos = cycle = 0; fbIn = 0.0f; loopPow = 0.0f; gov = 1.0f; hpFb = hpIn = 0.0f;
         fdn.clear();
     }
     void control(float decay, float modify, bool freeze, int n)
@@ -538,6 +546,10 @@ struct Shim
         up = clampf((modify - 0.55f) / 0.45f, 0.0f, 1.0f);
         dn = clampf((0.45f - modify) / 0.45f, 0.0f, 1.0f);
         fdn.control(1.0f, 4.5f, 7000.0f, 0.0012f * fs, 1.0f, n);
+        // governor: above ~-6 dBFS rms in the loop, regeneration backs off (soft, ~0.5 s)
+        const float rmsLoop = std::sqrt(loopPow);
+        const float want = rmsLoop > kGovRms ? kGovRms / rmsLoop : 1.0f;
+        gov += 0.08f * (want * want - gov);
     }
     static float win(int i, int L, float F)
     {
@@ -584,8 +596,13 @@ struct Shim
             ++rpos;
         }
         float rl, rr;
-        fdn.process(loop * 0.45f + x * 0.2f, loop * 0.45f + x * 0.2f, rl, rr);
-        fbIn = 0.3f * (rl + rr);
+        float wash = loop * 0.45f + x * 0.2f;
+        hpIn += hpA * (wash - hpIn); wash -= hpIn;
+        fdn.process(wash, wash, rl, rr);
+        loopPow += powA * (loop * loop - loopPow);
+        const float fb = rl + rr;
+        hpFb += hpA * (fb - hpFb);
+        fbIn = kFb * gov * (fb - hpFb);
         oL = loop * 0.6f + rl * 0.9f;
         oR = loop * 0.6f + rr * 0.9f;
     }

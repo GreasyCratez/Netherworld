@@ -19,6 +19,7 @@
 // pedal's CC values (docs/CC-MAP.md).
 
 #include "mpc_plugin.h"
+#include "gc_preset_report.h"   // the MPC's knobs follow a preset pick
 #include "nw_engine.h"
 #include "nw_params.h"
 
@@ -330,7 +331,7 @@ private:
         i.name = "Netherworld";
         i.vendor = "GreasyCratez";
         i.uniqueId = MPC_FOURCC('N', 't', 'h', 'W');   // == "uid" in plugin.json
-        i.version = 1000;
+        i.version = 1040;
         i.isInstrument = false;
         i.numInputs = 2;
         i.numOutputs = 2;
@@ -460,4 +461,4 @@ private:
     std::atomic<int> stage_{ kStageIdle };
 };
 
-MPC_PLUGIN_ENTRY(Netherworld)
+GC_PLUGIN_ENTRY(Netherworld)

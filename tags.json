@@ -4,7 +4,7 @@
   "kind": "effect",
   "style": "reverb",
   "family": "Verb",
-  "tags": ["reverb", "ambient", "freeze", "tape", "pedal-style"],
+  "tags": ["ambient", "freeze", "tape", "pedal-style"],
   "clap": ["audio-effect", "reverb", "stereo"],
   "vst3": "Fx|Reverb"
 }

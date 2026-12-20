@@ -102,8 +102,10 @@ From [tested.json](tested.json):
 | 0.1.1 | MPC Key 61 | 3.10.1.12 | 2026-12-05 |
 | 0.1.2 | MPC Key 61 | 3.10.1.12 | 2026-12-06 |
 | 0.1.3 | MPC Key 61 | 3.10.1.12 | 2026-12-06 |
+| 0.1.4 | MPC Key 61 | 3.10.1.12 | 2026-12-12 |
+| 0.1.5 | MPC Key 61 | 3.11.0.12 | 2026-12-20 |
 
-The release files contain the same plugin files as the tested 0.1.2 build.
+The 0.1.5 files were tested on the MPC Key 61 (MPC OS 3.11.0.12) on 2026-12-20 while still numbered 0.1.4; only the version number changed after that test.
 
 ## Build from source
 
@@ -133,6 +135,7 @@ MIT, Copyright (c) 2026 GreasyCratez ([LICENSE](LICENSE)).
 
 ## Changes
 
+* **0.1.5 (2026-12-20)** BENT page: the Greasy.wtf mark replaces the old crate logo. Sound, parameters, Q-Links unchanged.
 * **0.1.4 (2026-12-12)** picking a preset in the MPC's PRESET menu now moves the knobs on the screen to the preset's values. Before, the sound changed but the knobs kept showing the old settings. Sound and parameters unchanged.
 * **0.1.3 (2026-12-06)** Level-matched: switching it on no longer jumps in volume against the dry signal (Frozen Nave Level -6 dB, Spring Into Black -3 dB). Bent: Howler is exempt (built to howl).
 * **0.1.2** Fix: in SHIM, a sound left running (most clearly at -1 oct with ~500 ms slices) could slowly build into

@@ -61,13 +61,22 @@ Signal flow, algorithms, identity, skin, CPU and limits. Read this before you ch
 
 * Page size 1280 x 628.
 * PEDAL: the pedal face (624 x 616) and the OUTBOARD panel. Four Q-Link columns ("Bank Direction": "Column"): Dark
-  strip, centre strip, World strip, outboard column. `pedal_qrects()` fits each frame around its controls with a
-  10 px gap on each side.
+  strip, centre strip, World strip, outboard column. `pedal_qrects()` fits each frame around its controls as
+  they landed on the baked page.
 * DIPS: the two dip banks. Q-Links in rows of four ("RowTopDown"), because the dip switches are a horizontal strip.
 * BENT: cyan board, bat mascot, REV GC-16. Two rows of four panels; each row is one Q-Link bank ("RowTopDown").
 * Toggle legends are touch buttons (one radio button for each position) over the printed legend.
-* `check_layout()` stops the build if a Q-Link frame cuts a PEDAL control, or if a PEDAL control is outside its own
-  frame.
+* `tools/stomp3d/check.py` fails if a Q-Link frame cuts a printed word, or if the Q-Link map changed.
+
+### 3D face (0.2.0, 2026-12-22)
+
+Skin only; `skins/Q-Links.json` is byte-identical to 0.1.5's. `tools/face3d.py` holds the artwork and the flat positions,
+`tools/stomp3d/` is the family kit (its README has the loop), `tools/chassis/` the checked-in results. Re-bake with
+`python tools/stomp3d/bake.py` (Blender 5.1); `build_all.py` never needs Blender. This copy of the kit adds square plates
+under footswitches, square bodies under knobs (the trimmers) and a corner radius for windows. The routing diagram is live
+pictures over a baked glass screen. The momentary footswitches flip their LED with lamp pictures: "on" is the baked lit
+frame, "off" is the bare page cut out at the same place. `Montserrat-SemiBold.ttf` is a static cut (weight 600) of
+`Montserrat-VF.ttf` (OFL).
 
 ## CPU
 

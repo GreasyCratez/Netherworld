@@ -331,7 +331,7 @@ private:
         i.name = "Netherworld";
         i.vendor = "GreasyCratez";
         i.uniqueId = MPC_FOURCC('N', 't', 'h', 'W');   // == "uid" in plugin.json
-        i.version = 1050;
+        i.version = 2000;
         i.isInstrument = false;
         i.numInputs = 2;
         i.numOutputs = 2;

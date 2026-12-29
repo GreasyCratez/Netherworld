@@ -32,6 +32,8 @@
 
 #pragma once
 
+#include "gc_memory.h"
+
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -107,10 +109,11 @@ struct Svf
 // Power-of-two ring. tap(d) = the sample pushed d steps ago (d >= 1) when read before this step's push.
 struct Line
 {
-    std::vector<float> b;
+    gc::Twin<float> b;      // two copies: a preset pick swaps them, it wipes nothing
     int mask = 0, w = 0;
     void alloc(int minSize) { int n = 16; while (n < minSize) n <<= 1; b.assign((size_t)n, 0.0f); mask = n - 1; w = 0; }
-    void clear() { std::fill(b.begin(), b.end(), 0.0f); w = 0; }
+    void clear() { b.clear(); w = 0; }
+    void tend(int n) { b.tend(n); }      // once a block, before any write; the owners below pass it on to the lines they clear()
     int size() const { return mask + 1; }
     void push(float x) { b[(size_t)w] = x; w = (w + 1) & mask; }
     float tap(int d) const { return b[(size_t)((w - d) & mask)]; }
@@ -133,6 +136,7 @@ struct Ap
     float run(float x) { const float z = ln.tapf(d); const float v = x + g * z; ln.push(v); return z - g * v; }
     float runAt(float x, float delay) { const float z = ln.tapf(delay); const float v = x + g * z; ln.push(v); return z - g * v; }
     void clear() { ln.clear(); }
+    void tend(int n) { ln.tend(n); }
 };
 
 inline void hadamard8(float* v)
@@ -170,6 +174,7 @@ struct Fdn8
         }
     }
     void clear() { for (auto& l : ln) l.clear(); for (float& z : dz) z = 0.0f; }
+    void tend(int n) { for (auto& l : ln) l.tend(n); }
     // size: length scale; rt60 <= 0: infinite (gain 1); dampHz <= 0: no damping; fb: extra feedback factor
     // (0 drains the network). integer: lengths rounded (needed for a truly lossless freeze).
     void control(float size, float rt60, float dampHz, float modSamples, float fb, int n, bool integer = false)
@@ -240,6 +245,7 @@ struct Hall
         }
     }
     void clear() { for (auto& a : difL) a.clear(); for (auto& a : difR) a.clear(); fdn.clear(); }
+    void tend(int n) { for (auto& a : difL) a.tend(n); for (auto& a : difR) a.tend(n); fdn.tend(n); }
     void control(float dwell, int n)            // dwell 0..1
     {
         const float size = 0.55f + 0.75f * dwell;
@@ -292,6 +298,11 @@ struct Plate
         lfoL.setHz(1.0f, fs); lfoR.setHz(0.77f, fs); lfoR.phase(1.3f);
         bw.a = lpCoef(10500.0f, fs);
         dampL.a = dampR.a = lpCoef(11000.0f, fs);
+    }
+    void tend(int n)
+    {
+        in1.tend(n); in2.tend(n); in3.tend(n); in4.tend(n); tankApL.tend(n); tankApR.tend(n);
+        dlyL1.tend(n); dlyR1.tend(n); ap2L.tend(n); ap2R.tend(n); dlyL2.tend(n); dlyR2.tend(n);
     }
     void clear()
     {
@@ -359,6 +370,7 @@ struct SpringLine
         drip.setHz(dripHz, fs);
         dripDepth = 0.00012f * fs;
     }
+    void tend(int n) { loop.tend(n); }
     void clear()
     {
         loop.clear();
@@ -390,6 +402,7 @@ struct Spring
     void alloc() { sl.alloc(); sr.alloc(); }
     void prepare(float fs) { sl.prepare(fs, 36.7f, 0.60f, 0.9f); sr.prepare(fs, 41.3f, 0.63f, 1.17f); }
     void clear() { sl.clear(); sr.clear(); }
+    void tend(int n) { sl.tend(n); sr.tend(n); }
     void control(float dwell, int /*n*/)
     {
         sl.fb = sr.fb = 0.42f + 0.48f * dwell;
@@ -443,6 +456,7 @@ struct ModVerb
         dropA = lpCoef(300.0f, fs);
         driftA = lpCoef(0.35f, fs) * kCtl;
     }
+    void tend(int n) { for (auto& a : difL) a.tend(n); for (auto& a : difR) a.tend(n); fdn.tend(n); wowL.tend(n); wowR.tend(n); }
     void clear()
     {
         for (auto& a : difL) a.clear();
@@ -534,6 +548,7 @@ struct Shim
         powA = lpCoef(2.0f, fs);
         hpA = lpCoef(25.0f, fs);
     }
+    void tend(int n) { fdn.tend(n); }
     void clear()     // the slice buffers are not cleared (too big for one block): nothing plays until re-recorded
     {
         len[0] = len[1] = 0; rec = 0; wpos = rpos = cycle = 0; fbIn = 0.0f; loopPow = 0.0f; gov = 1.0f; hpFb = hpIn = 0.0f;
@@ -632,6 +647,7 @@ struct Black
         rmsA = lpCoef(3.0f, fs);
         agcA = lpCoef(1.5f, fs);
     }
+    void tend(int n) { for (auto& t : tank) t.tend(n); }
     void clear()
     {
         for (auto& t : tank) t.clear();
@@ -706,6 +722,7 @@ struct DarkChannel
         mod.prepare(fs); shim.prepare(fs); black.prepare(fs);
         fadeStep = 1.0f / (0.012f * fs);
     }
+    void tend(int n) { mod.tend(n); shim.tend(n); black.tend(n); }
     void clear() { mod.clear(); shim.clear(); black.clear(); toneL.clear(); toneR.clear(); fade = 1.0f; prog = want; }
     void control(int program, float decay, float modify, float tone, bool shimFreeze, int n, bool jump)
     {
@@ -765,6 +782,7 @@ struct WorldChannel
         hall.prepare(fs); plate.prepare(fs); spring.prepare(fs);
         fadeStep = 1.0f / (0.012f * fs);
     }
+    void tend(int n) { hall.tend(n); plate.tend(n); spring.tend(n); preL.tend(n); preR.tend(n); }
     void clear()
     {
         hall.clear(); plate.clear(); spring.clear(); preL.clear(); preR.clear(); toneL.clear(); toneR.clear();
@@ -825,7 +843,7 @@ struct WorldChannel
 struct BendStage
 {
     Rng rng;
-    std::vector<float> gl, gr;
+    gc::Twin<float> gl, gr;
     int gmask = 0, gw = 0, gLen = 0, gStart = 0, gPos = 0, gReps = 0;
     bool gRev = false;
     float acc = 1.0f, holdL = 0.0f, holdR = 0.0f, holdStep = 1.0f, qStep = 0.0f, gP = 0.0f, starve = 0.0f;
@@ -837,9 +855,10 @@ struct BendStage
     void prepare(float sampleRate) { fs = sampleRate; envA = lpCoef(20.0f, fs); chopA = lpCoef(600.0f, fs); }
     void clear()
     {
-        std::fill(gl.begin(), gl.end(), 0.0f); std::fill(gr.begin(), gr.end(), 0.0f);
+        gl.clear(); gr.clear();
         gw = gLen = gPos = gReps = 0; acc = 1.0f; holdL = holdR = 0.0f; env = 0.0f; chop = chopT = 1.0f; chopCnt = 0;
     }
+    void tend(int n) { gl.tend(n); gr.tend(n); }
     void control(float alias, float bits, float glitchAmt, float starveAmt)
     {
         holdStep = 1.0f / (1.0f + 15.0f * alias);
@@ -937,6 +956,7 @@ public:
 
     void process(const float* inL, const float* inR, float* outL, float* outR, int n)
     {
+        dark_.tend(n); world_.tend(n); bendD_.tend(n); bendW_.tend(n);
         for (int i = 0; i < n; ++i)
         {
             if (ctl_ <= 0) { control(); ctl_ = kCtl; }

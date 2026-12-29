@@ -105,6 +105,7 @@ From [tested.json](tested.json):
 | 0.1.4 | MPC Key 61 | 3.10.1.12 | 2026-12-12 |
 | 0.1.5 | MPC Key 61 | 3.11.0.12 | 2026-12-20 |
 | 0.2.0 | MPC Key 61 | 3.11.0.12 | 2026-12-22 |
+| 0.2.1 | MPC Key 61 | 3.11.0.12 | 2026-12-28 |
 
 The 0.1.5 files were tested on the MPC Key 61 (MPC OS 3.11.0.12) on 2026-12-20 while still numbered 0.1.4; only the version number changed after that test.
 
@@ -136,6 +137,7 @@ MIT, Copyright (c) 2026 GreasyCratez ([LICENSE](LICENSE)).
 
 ## Changes
 
+* **0.2.1** (2026-12-28): switching presets quickly is much lighter on the MPC. A pick no longer clears the long sound memories in one go, and only the knobs that changed are sent to the screen, once you stop on a preset. The sound, the parameters and the presets are the same. Tested on the MPC Key 61 (MPC OS 3.11.0.12).
 * **0.2.0 (2026-12-22)** The PEDAL page in 3D: the brushed silver pedal and its near-black outboard panel on a wooden desk, a signal-path screen, bigger print, glass value windows. Sound, parameters, Q-Links unchanged.
 * **0.1.5 (2026-12-20)** BENT page: the Greasy.wtf mark replaces the old crate logo. Sound, parameters, Q-Links unchanged.
 * **0.1.4 (2026-12-12)** picking a preset in the MPC's PRESET menu now moves the knobs on the screen to the preset's values. Before, the sound changed but the knobs kept showing the old settings. Sound and parameters unchanged.
